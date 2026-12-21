@@ -1,0 +1,36 @@
+name: Build Christmas Island iOS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build iOS
+        run: |
+          xcodebuild \
+            -project ChristmasIsland.xcodeproj \
+            -scheme ChristmasIsland \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Create IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/ChristmasIsland.app Payload/
+          zip -r ChristmasIsland.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChristmasIsland-iOS
+          path: ChristmasIsland.ipa
