@@ -153,7 +153,12 @@ struct Snowfall: View {
                 for i in 0..<70 {
                     let d=Double(i)
                     let x=size.width*CGFloat((i*37%101))/101 + CGFloat(sin(t*0.6+d)*9)
-                    let y=CGFloat((d*91+t*(8+Double(i%6)*3)).truncatingRemainder(dividingBy:Double(max(1,size.height))))
+                    let speed: Double = 8.0 + Double(i % 6) * 3.0
+                    let offset: Double = Double(d) * 91.0
+                    let movement: Double = Double(t) * speed
+                    let height: Double = max(1.0, Double(size.height))
+                    let position: Double = offset + movement
+                    let y: CGFloat = CGFloat(position.truncatingRemainder(dividingBy: height))
                     let r=CGFloat(1+i%3)
                     context.fill(Path(ellipseIn:CGRect(x:x,y:y,width:r*2,height:r*2)),with:.color(.white.opacity(0.18+Double(i%4)*0.09)))
                 }
