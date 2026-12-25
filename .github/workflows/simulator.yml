@@ -1,1 +1,37 @@
+name: Build iOS Simulator
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Simulator
+        run: |
+          xcodebuild \
+            -project ChristmasIsland.xcodeproj \
+            -scheme ChristmasIsland \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            ARCHS="arm64 x86_64" \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Create ZIP
+        run: |
+          cd build/Build/Products/Release-iphonesimulator
+          zip -r ChristmasIsland-Simulator.zip ChristmasIsland.app
+
+      - name: Upload Simulator
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChristmasIsland-Simulator
+          path: build/Build/Products/Release-iphonesimulator/ChristmasIsland-Simulator.zip
 
